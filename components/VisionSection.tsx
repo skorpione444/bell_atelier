@@ -50,6 +50,16 @@ function analyzeImageBrightness(src: string): Promise<boolean> {
   });
 }
 
+/**
+ * Horizontal focal points for photos whose subject is off-centre, so the boots
+ * stay in frame when a narrow screen crops the sides. Others stay centred.
+ */
+const FOCAL_X: Record<string, string> = {
+  "1b.webp": "18%",
+  "3b.webp": "34%",
+  "5b.webp": "72%",
+};
+
 interface VisionSectionProps {
   images: string[];
 }
@@ -290,12 +300,15 @@ export default function VisionSection({ images }: VisionSectionProps) {
                     src={imageSrc}
                     alt={`Vision ${index + 1}`}
                     fill
-                    className="object-cover object-bottom"
+                    className="object-cover"
                     priority={index === 0}
-                    quality={85}
-                    sizes="100vw"
+                    quality={92}
+                    // Panels are full-height, so on portrait screens a 16:9 photo renders far
+                    // wider than the viewport; ask for that width or it gets upscaled
+                    sizes="max(100vw, 178vh)"
                     onLoad={() => markLoaded(imageSrc)}
                     style={{
+                      objectPosition: `${FOCAL_X[imageSrc.split("/").pop() ?? ""] ?? "50%"} 100%`,
                       opacity: isLoaded ? 1 : 0,
                       transition: "opacity 0.3s ease-in-out",
                     }}
